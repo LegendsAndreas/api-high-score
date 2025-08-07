@@ -9,6 +9,7 @@ namespace ApiHighScore
 {
     class Program
     {
+        private const string JsonUrl = "C:\\Users\\andre\\Desktop\\Pog grammering\\C#\\ApiHighScore\\ApiHighScore\\scores.json";
         static async Task Main(string[] args)
         {
             var api = new Api();
@@ -18,12 +19,11 @@ namespace ApiHighScore
         public class Api
         {
             private HttpListener listener;
-            List<int> Numbers = new List<int> { 1 };
 
             public async Task StartListenerAsync()
             {
                 listener = new HttpListener();
-                
+
                 listener.Prefixes.Add("http://localhost:8080/");
                 listener.Start();
                 Console.WriteLine("Listening for incoming connections on http://localhost:8080/");
@@ -53,8 +53,10 @@ namespace ApiHighScore
                             break;
                         case "OPTIONS":
                             Console.WriteLine("Received an OPTIONS request");
-                            Console.WriteLine(context.Response.StatusCode);
+                            // After we do this, a magical second request will come, which will be a PUT request.
                             AddCorsHeaders(context.Response);
+                            context.Response.StatusCode = 200;
+                            context.Response.Close();
                             break;
                         default:
                             Console.WriteLine("Invalid request");
@@ -86,8 +88,9 @@ namespace ApiHighScore
                     try
                     {
                         var response = context.Response;
+                        AddCorsHeaders(response);
                         string responseString = await File.ReadAllTextAsync(
-                            "C:\\Users\\andre\\Desktop\\Pog grammering\\C#\\ApiHighScore\\ApiHighScore\\scores.json");
+                            "./scores.json");
                         byte[] buffer = System.Text.Encoding.UTF8.GetBytes(responseString);
                         int buffLen = buffer.Length;
                         response.ContentLength64 = buffLen;
@@ -119,14 +122,12 @@ namespace ApiHighScore
                 List<string> urlSegments = contextUrlPath.Split('/').ToList();
                 foreach (string segment in urlSegments)
                 {
-                    Console.WriteLine("Segment: " + segment + urlSegments.Count);
+                    Console.WriteLine("Segment: " + segment);
                     if (segment == "high-score" && urlSegments.Count == 2)
                     {
-                        string filePath =
-                            @"C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\scores.json";
                         try
                         {
-                            string json = File.ReadAllText(filePath);
+                            string json = File.ReadAllText(JsonUrl);
 
                             var jsonObj = System.Text.Json.JsonDocument.Parse(json);
                             if (jsonObj.RootElement.TryGetProperty("high-score", out var highScoreElement))
@@ -136,12 +137,14 @@ namespace ApiHighScore
                                 string responseJson = $"{{\"high-score\": {highScore} }}";
                                 byte[] buffer = System.Text.Encoding.UTF8.GetBytes(responseJson);
                                 context.Response.ContentType = "application/json";
+                                AddCorsHeaders(context.Response);
                                 await context.Response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
                                 context.Response.OutputStream.Close();
                             }
                             else
                             {
                                 context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+                                AddCorsHeaders(context.Response);
                                 await context.Response.OutputStream.WriteAsync(
                                     System.Text.Encoding.UTF8.GetBytes("{\"error\": \"high-score not found\"}"));
                                 context.Response.OutputStream.Close();
@@ -190,6 +193,7 @@ namespace ApiHighScore
             private async Task HandlePut(HttpListenerContext context)
             {
                 string? contextUrl = context.Request.Url?.AbsolutePath;
+                Console.WriteLine($"PUT request for path: {contextUrl}");
 
                 if (contextUrl == null)
                 {
@@ -222,6 +226,9 @@ namespace ApiHighScore
                         {
                             Console.WriteLine("Updating high-score");
                             string? newHighScore = context.Request.QueryString["high-score-value"];
+                            Console.WriteLine($"Query string: {context.Request.Url?.Query}");
+                            Console.WriteLine($"High score value: {newHighScore}");
+
                             if (string.IsNullOrEmpty(newHighScore))
                             {
                                 await SendMessage(
@@ -280,6 +287,7 @@ namespace ApiHighScore
             {
                 var response = context.Response;
                 context.Response.StatusCode = (int)code;
+                AddCorsHeaders(response);
                 byte[] buffer = System.Text.Encoding.UTF8.GetBytes(msg);
                 int buffLen = buffer.Length;
                 response.ContentLength64 = buffLen;
@@ -290,7 +298,7 @@ namespace ApiHighScore
             private async Task<JsonNode> GetJsonNodeAsync()
             {
                 string file = await File.ReadAllTextAsync(
-                    "C:\\Users\\andre\\Desktop\\Pog grammering\\C#\\ApiHighScore\\ApiHighScore\\scores.json");
+                    JsonUrl);
                 return JsonNode.Parse(file)!;
             }
 
@@ -300,34 +308,19 @@ namespace ApiHighScore
                 json["high-score"] = score;
 
                 await File.WriteAllTextAsync(
-                    "C:\\Users\\andre\\Desktop\\Pog grammering\\C#\\ApiHighScore\\ApiHighScore\\scores.json",
+                    JsonUrl,
                     json.ToJsonString(new JsonSerializerOptions
                     {
                         WriteIndented = true
                     })
                 );
             }
+
             public void AddCorsHeaders(HttpListenerResponse response)
             {
-                var allowedOrigins = new[]
-                {
-                    "http://localhost:5025",
-                    "http://localhost:8052",
-                    "https://h2.mercantec.tech"
-                };
-
-                // Get the 'Origin' header from the request (must be passed to this method)
-                var origin = response.Headers["Origin"];
-                // Fallback: origin typically comes from the request, not the response
-                // You might need to modify method signature: AddCorsHeaders(HttpListenerResponse response, string requestOrigin)
-    
-                if (!string.IsNullOrEmpty(origin) && allowedOrigins.Contains(origin))
-                {
-                    response.AddHeader("Access-Control-Allow-Origin", origin);
-                }
-
-                response.AddHeader("Access-Control-Allow-Methods", "*"); // or specify allowed methods explicitly
-                response.AddHeader("Access-Control-Allow-Headers", "*"); // or specify headers explicitly
+                response.AddHeader("Access-Control-Allow-Origin", "http://localhost:5025");
+                response.AddHeader("Access-Control-Allow-Methods", "*");
+                response.AddHeader("Access-Control-Allow-Headers", "*");
                 response.AddHeader("Access-Control-Expose-Headers", "Content-Disposition");
             }
         }
