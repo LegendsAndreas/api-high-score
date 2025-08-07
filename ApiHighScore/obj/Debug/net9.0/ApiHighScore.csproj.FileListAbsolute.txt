@@ -1,0 +1,14 @@
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\bin\Debug\net9.0\ApiHighScore.exe
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\bin\Debug\net9.0\ApiHighScore.deps.json
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\bin\Debug\net9.0\ApiHighScore.runtimeconfig.json
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\bin\Debug\net9.0\ApiHighScore.dll
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\bin\Debug\net9.0\ApiHighScore.pdb
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.AssemblyInfoInputs.cache
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.AssemblyInfo.cs
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.csproj.CoreCompileInputs.cache
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.dll
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\refint\ApiHighScore.dll
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.pdb
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ApiHighScore.genruntimeconfig.cache
+C:\Users\andre\Desktop\Pog grammering\C#\ApiHighScore\ApiHighScore\obj\Debug\net9.0\ref\ApiHighScore.dll
